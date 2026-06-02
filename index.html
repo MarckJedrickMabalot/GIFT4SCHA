@@ -1,0 +1,735 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>FOR: SCHA // TRANSMISSION</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.2/css/bootstrap.min.css"/>
+  <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Orbitron:wght@400;700;900&family=Space+Mono:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --blue-deep:   #020818;
+      --blue-mid:    #0a1628;
+      --blue-glow:   #0d4fff;
+      --blue-soft:   #4488ff;
+      --blue-pale:   #a8c8ff;
+      --blue-accent: #00cfff;
+      --pink-heart:  #ff6eb4;
+      --green-ok:    #00ff99;
+      --text-main:   #c8dcff;
+      --text-dim:    #5577aa;
+      --scan-line:   rgba(0,120,255,0.04);
+    }
+    *{box-sizing:border-box;margin:0;padding:0;}
+    html{scroll-behavior:smooth;}
+    body{
+      background:var(--blue-deep);
+      color:var(--text-main);
+      font-family:'Share Tech Mono',monospace;
+      overflow-x:hidden;
+      cursor:crosshair;
+    }
+
+    /* SCANLINES */
+    body::before{
+      content:'';position:fixed;inset:0;z-index:9999;
+      background:repeating-linear-gradient(0deg,transparent,transparent 2px,var(--scan-line) 2px,var(--scan-line) 4px);
+      pointer-events:none;
+      animation:scanMove 10s linear infinite;
+    }
+    @keyframes scanMove{0%{background-position:0 0;}100%{background-position:0 100px;}}
+
+    /* NOISE */
+    body::after{
+      content:'';position:fixed;inset:0;z-index:9998;opacity:.025;
+      background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+      pointer-events:none;
+    }
+
+    /* STARFIELD */
+    #starfield{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none;}
+    .star{position:absolute;border-radius:50%;background:white;animation:twinkle var(--dur) ease-in-out infinite;}
+    @keyframes twinkle{0%,100%{opacity:var(--mo);transform:scale(1);}50%{opacity:1;transform:scale(1.5);}}
+
+    /* PARTICLES */
+    .particle{
+      position:fixed;pointer-events:none;z-index:1;font-size:11px;
+      color:var(--blue-soft);opacity:0;
+      animation:floatUp var(--d) ease-in infinite var(--del);
+    }
+    @keyframes floatUp{
+      0%{opacity:0;transform:translateY(100vh) rotate(0deg);}
+      10%{opacity:.5;}90%{opacity:.2;}
+      100%{opacity:0;transform:translateY(-20vh) rotate(360deg);}
+    }
+
+    /* SECTIONS */
+    section{position:relative;z-index:10;min-height:100vh;display:flex;align-items:center;justify-content:center;}
+
+    /* HERO */
+    #hero{background:radial-gradient(ellipse at center,#061030 0%,var(--blue-deep) 70%);}
+    .hero-inner{text-align:center;animation:breathe 4s ease-in-out infinite;}
+    @keyframes breathe{0%,100%{filter:brightness(1);}50%{filter:brightness(1.15) drop-shadow(0 0 24px var(--blue-glow));}}
+
+    .glitch-title{
+      font-family:'Orbitron',sans-serif;
+      font-size:clamp(1.6rem,7vw,3.4rem);
+      font-weight:900;color:var(--blue-accent);
+      text-transform:uppercase;letter-spacing:.18em;
+      position:relative;display:inline-block;
+    }
+    .glitch-title::before,.glitch-title::after{content:attr(data-text);position:absolute;top:0;left:0;width:100%;}
+    .glitch-title::before{color:var(--pink-heart);clip-path:polygon(0 0,100% 0,100% 35%,0 35%);animation:g1 3.5s infinite;}
+    .glitch-title::after{color:var(--green-ok);clip-path:polygon(0 65%,100% 65%,100% 100%,0 100%);animation:g2 3.5s infinite;}
+    @keyframes g1{0%,90%,100%{transform:translate(0);opacity:0;}92%{transform:translate(-5px,2px);opacity:.9;}94%{transform:translate(5px,-2px);opacity:.9;}96%{transform:translate(0);opacity:0;}}
+    @keyframes g2{0%,88%,100%{transform:translate(0);opacity:0;}90%{transform:translate(5px,-2px);opacity:.9;}92%{transform:translate(-5px,2px);opacity:.9;}94%{transform:translate(0);opacity:0;}}
+
+    .flicker{animation:flicker 7s ease-in-out infinite;}
+    @keyframes flicker{0%,94%,100%{opacity:1;}95%{opacity:.2;}96%{opacity:1;}97.5%{opacity:.15;}99%{opacity:.9;}}
+
+    .scroll-arrows{margin-top:2rem;animation:bounce 1.8s ease-in-out infinite;}
+    @keyframes bounce{0%,100%{transform:translateY(0);}50%{transform:translateY(12px);}}
+    .scroll-arrows span{
+      display:block;width:18px;height:18px;
+      border-right:2px solid var(--blue-accent);border-bottom:2px solid var(--blue-accent);
+      transform:rotate(45deg);margin:0 auto 5px;
+      box-shadow:3px 3px 8px var(--blue-glow);
+    }
+
+    /* PIXEL GRID */
+    .pixel-grid-bg{position:absolute;inset:0;z-index:0;overflow:hidden;pointer-events:none;}
+    .pixel-grid-bg svg{width:100%;height:100%;opacity:.04;}
+
+    /* REVEAL */
+    .reveal{opacity:0;transform:translateY(48px);transition:opacity .85s ease,transform .85s ease;}
+    .reveal.visible{opacity:1;transform:translateY(0);}
+    .reveal-delay-1{transition-delay:.12s;}.reveal-delay-2{transition-delay:.26s;}
+    .reveal-delay-3{transition-delay:.4s;}.reveal-delay-4{transition-delay:.55s;}
+    .reveal-delay-5{transition-delay:.7s;}
+
+    /* MSG BLOCKS */
+    #messages{background:linear-gradient(180deg,var(--blue-deep) 0%,#040d20 100%);padding:80px 0;}
+    .msg-block{
+      position:relative;padding:1.8rem 2.2rem;margin-bottom:2.8rem;
+      border-left:2px solid var(--blue-glow);
+      background:rgba(13,79,255,.05);backdrop-filter:blur(4px);
+    }
+    .msg-block::before{
+      content:attr(data-tag);font-family:'Orbitron',sans-serif;
+      font-size:.6rem;letter-spacing:.2em;color:var(--blue-accent);
+      position:absolute;top:-.75rem;left:1rem;
+      background:var(--blue-deep);padding:0 .5rem;
+    }
+    .big-text{font-family:'Orbitron',sans-serif;font-size:clamp(1.2rem,4.5vw,2.3rem);font-weight:700;color:var(--blue-pale);line-height:1.35;}
+    .sub-text{font-family:'Space Mono',monospace;font-size:.85rem;color:var(--text-dim);margin-top:.45rem;}
+    .hl{color:var(--blue-accent);text-shadow:0 0 14px var(--blue-glow);}
+    .hl-pink{color:var(--pink-heart);text-shadow:0 0 12px #ff6eb466;}
+
+    /* TYPEWRITER */
+    .typewriter{
+      overflow:hidden;white-space:nowrap;
+      border-right:2px solid var(--blue-accent);
+      width:0;
+      animation:typing 2.4s steps(40,end) forwards,tblink .8s step-end infinite;
+      animation-delay:.4s;
+    }
+    @keyframes typing{to{width:100%;}}
+    @keyframes tblink{50%{border-color:transparent;}}
+
+    /* SECTION HEADER */
+    .section-header{
+      font-family:'Orbitron',sans-serif;font-size:clamp(.9rem,3.5vw,1.5rem);
+      letter-spacing:.28em;text-transform:uppercase;color:var(--blue-accent);
+      text-align:center;margin-bottom:2.8rem;
+    }
+    .section-header::after{
+      content:'';display:block;width:70px;height:2px;
+      background:linear-gradient(90deg,transparent,var(--blue-glow),transparent);
+      margin:.7rem auto 0;animation:lineGlow 2.2s ease-in-out infinite;
+    }
+    @keyframes lineGlow{0%,100%{box-shadow:0 0 5px var(--blue-glow);}50%{box-shadow:0 0 22px var(--blue-accent);}}
+
+    /* PHOTOS */
+    #photos{background:linear-gradient(180deg,#040d20 0%,#030b1a 100%);padding:80px 0;}
+    .photo-frame{
+      position:relative;aspect-ratio:1;border:1px solid var(--blue-glow);
+      overflow:hidden;cursor:pointer;background:var(--blue-mid);
+      transition:transform .3s ease,box-shadow .3s ease;
+    }
+    .photo-frame::before{
+      content:'';position:absolute;inset:0;z-index:2;
+      background:linear-gradient(135deg,rgba(0,200,255,.07) 0%,transparent 60%);
+      pointer-events:none;
+    }
+    .photo-frame:hover{transform:scale(1.05) rotate(-1deg);box-shadow:0 0 30px var(--blue-glow),0 0 60px rgba(0,80,255,.3);}
+    .photo-frame img{width:100%;height:100%;object-fit:cover;display:none;}
+    .photo-frame img.loaded{display:block;}
+    .photo-placeholder{
+      width:100%;height:100%;display:flex;flex-direction:column;
+      align-items:center;justify-content:center;
+      color:var(--text-dim);font-size:.72rem;letter-spacing:.1em;text-align:center;padding:1rem;
+    }
+    .photo-placeholder .ico{font-size:2rem;margin-bottom:.5rem;opacity:.35;}
+    .photo-caption{font-family:'Space Mono',monospace;font-size:.68rem;color:var(--text-dim);text-align:center;margin-top:.4rem;letter-spacing:.05em;}
+    .scan-overlay{position:absolute;inset:0;z-index:3;background:repeating-linear-gradient(0deg,transparent,transparent 3px,rgba(0,100,255,.05) 4px);pointer-events:none;}
+    .corner{position:absolute;width:13px;height:13px;border-color:var(--blue-accent);border-style:solid;border-width:0;z-index:4;}
+    .corner.tl{top:4px;left:4px;border-top-width:2px;border-left-width:2px;}
+    .corner.tr{top:4px;right:4px;border-top-width:2px;border-right-width:2px;}
+    .corner.bl{bottom:4px;left:4px;border-bottom-width:2px;border-left-width:2px;}
+    .corner.br{bottom:4px;right:4px;border-bottom-width:2px;border-right-width:2px;}
+    [data-egg]{position:relative;}
+    [data-egg]:hover::after{
+      content:attr(data-egg);position:absolute;bottom:110%;left:50%;transform:translateX(-50%);
+      font-family:'Share Tech Mono',monospace;font-size:.68rem;color:var(--blue-accent);
+      background:var(--blue-mid);border:1px solid var(--blue-glow);padding:3px 8px;
+      white-space:nowrap;z-index:200;pointer-events:none;letter-spacing:.05em;
+    }
+
+    /* SPRITE SECTION */
+    #sprite-section{background:linear-gradient(180deg,#030b1a 0%,var(--blue-deep) 100%);padding:80px 0;min-height:60vh;}
+    #sprite-stage{
+      position:relative;width:100%;height:200px;overflow:hidden;
+      border-top:1px solid rgba(0,150,255,.2);
+      border-bottom:1px solid rgba(0,150,255,.2);
+      background:rgba(0,20,60,.25);
+      margin:2rem 0;
+    }
+    /* ground glow line */
+    #sprite-stage::after{
+      content:'';position:absolute;bottom:0;left:0;right:0;height:1px;
+      background:linear-gradient(90deg,transparent 0%,var(--blue-glow) 30%,var(--blue-accent) 50%,var(--blue-glow) 70%,transparent 100%);
+      box-shadow:0 0 8px var(--blue-glow);
+    }
+    #sprite-img{
+      position:absolute;bottom:8px;
+      image-rendering:pixelated;
+      height:160px;width:auto;
+      /* black bg is already removed via sprite.png */
+      filter:drop-shadow(0 0 8px rgba(0,150,255,.6));
+    }
+    /* ground shadow under sprite */
+    #sprite-shadow{
+      position:absolute;bottom:4px;
+      width:60px;height:8px;
+      background:radial-gradient(ellipse,rgba(0,150,255,.4) 0%,transparent 75%);
+      transform:translateX(-50%);
+    }
+
+    /* loader bar */
+    .loader-bar-wrap{width:100%;max-width:500px;margin:0 auto;}
+    .loader-label{font-family:'Orbitron',sans-serif;font-size:.68rem;letter-spacing:.2em;color:var(--blue-accent);margin-bottom:.4rem;display:flex;justify-content:space-between;}
+    .loader-bar-bg{background:rgba(0,40,120,.4);border:1px solid var(--blue-glow);height:12px;position:relative;overflow:hidden;}
+    .loader-bar-fill{height:100%;background:linear-gradient(90deg,var(--blue-glow),var(--blue-accent));width:0%;transition:width .08s linear;box-shadow:0 0 10px var(--blue-accent);}
+    .loader-bar-bg::after{content:'';position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent,transparent 10px,rgba(255,255,255,.04) 10px,rgba(255,255,255,.04) 11px);}
+    .loading-status{font-family:'Share Tech Mono',monospace;font-size:.8rem;color:var(--text-dim);text-align:center;margin-top:.8rem;min-height:1.2em;}
+    #boot-log{max-width:500px;margin:1.2rem auto 0;text-align:left;font-family:'Share Tech Mono',monospace;font-size:.7rem;color:var(--text-dim);letter-spacing:.06em;line-height:1.9;}
+
+    /* FINAL MESSAGE */
+    #final{background:radial-gradient(ellipse at center,#061030 0%,var(--blue-deep) 80%);padding:100px 0 130px;}
+    .final-card{
+      position:relative;padding:3rem 2.5rem;
+      border:1px solid var(--blue-glow);
+      background:rgba(13,79,255,.06);backdrop-filter:blur(8px);
+      max-width:720px;margin:0 auto;text-align:center;
+    }
+    .final-card::before{
+      content:'[ CLASSIFIED // PERSONAL ]';
+      position:absolute;top:-.7rem;left:50%;transform:translateX(-50%);
+      font-family:'Orbitron',sans-serif;font-size:.58rem;letter-spacing:.25em;
+      color:var(--blue-accent);background:var(--blue-deep);padding:0 1rem;white-space:nowrap;
+    }
+    .final-card::after{
+      content:'';position:absolute;inset:-1px;border:1px solid transparent;
+      background:linear-gradient(135deg,var(--blue-glow),transparent 50%,var(--blue-glow)) border-box;
+      -webkit-mask:linear-gradient(#fff 0 0) padding-box,linear-gradient(#fff 0 0);
+      -webkit-mask-composite:destination-out;mask-composite:exclude;pointer-events:none;
+      animation:borderPulse 4s linear infinite;
+    }
+    @keyframes borderPulse{0%,100%{opacity:.4;}50%{opacity:1;}}
+
+    .final-name{
+      font-family:'Orbitron',sans-serif;
+      font-size:clamp(1.5rem,5vw,2.4rem);
+      color:var(--blue-accent);display:block;margin-bottom:1.5rem;
+      text-shadow:0 0 20px var(--blue-glow);
+      animation:namePulse 3s ease-in-out infinite;
+    }
+    @keyframes namePulse{0%,100%{letter-spacing:.12em;}50%{letter-spacing:.28em;text-shadow:0 0 35px var(--blue-accent);}}
+
+    .final-message{font-family:'Space Mono',monospace;font-size:clamp(.85rem,2.4vw,1rem);line-height:2;color:var(--text-main);text-align:left;}
+    .final-message p{margin-bottom:1rem;}
+    .final-message .tagalog{font-style:italic;color:var(--blue-pale);}
+    .heart-row{margin:2rem 0 1rem;font-size:1.6rem;animation:heartbeat 1.3s ease-in-out infinite;}
+    @keyframes heartbeat{0%,100%{transform:scale(1);}50%{transform:scale(1.18);}}
+    .signature{
+      font-family:'Orbitron',sans-serif;font-size:.72rem;letter-spacing:.25em;
+      color:var(--text-dim);margin-top:2rem;
+    }
+
+    /* CORNERS / HUD */
+    .corner-decor{position:fixed;width:55px;height:55px;pointer-events:none;z-index:50;opacity:.28;}
+    .corner-decor.tl{top:12px;left:12px;border-top:1px solid var(--blue-accent);border-left:1px solid var(--blue-accent);}
+    .corner-decor.tr{top:12px;right:12px;border-top:1px solid var(--blue-accent);border-right:1px solid var(--blue-accent);}
+    .corner-decor.bl{bottom:12px;left:12px;border-bottom:1px solid var(--blue-accent);border-left:1px solid var(--blue-accent);}
+    .corner-decor.br{bottom:12px;right:12px;border-bottom:1px solid var(--blue-accent);border-right:1px solid var(--blue-accent);}
+    .hud-bar{
+      position:fixed;bottom:10px;left:50%;transform:translateX(-50%);
+      font-family:'Share Tech Mono',monospace;font-size:.6rem;letter-spacing:.18em;
+      color:var(--text-dim);z-index:200;pointer-events:none;white-space:nowrap;
+    }
+
+    /* CLICK SPARKLE / OOF handled in JS */
+
+    /* KONAMI */
+    #konami-popup{display:none;position:fixed;inset:0;z-index:9990;align-items:center;justify-content:center;background:rgba(0,0,0,.85);backdrop-filter:blur(6px);}
+    #konami-popup.show{display:flex;}
+    .konami-box{border:2px solid var(--blue-accent);padding:2rem 3rem;text-align:center;background:var(--blue-mid);animation:popIn .4s cubic-bezier(.34,1.56,.64,1);}
+    @keyframes popIn{from{transform:scale(.3);opacity:0;}to{transform:scale(1);opacity:1;}}
+    .konami-box h2{font-family:'Orbitron',sans-serif;color:var(--pink-heart);margin-bottom:1rem;font-size:1.1rem;}
+    .konami-close{margin-top:1.5rem;font-family:'Orbitron',sans-serif;font-size:.68rem;letter-spacing:.2em;cursor:pointer;color:var(--text-dim);border:1px solid var(--text-dim);padding:6px 14px;background:none;transition:all .2s;}
+    .konami-close:hover{color:var(--blue-accent);border-color:var(--blue-accent);}
+
+    /* SECTION DIVIDER */
+    .section-divider{width:100%;height:1px;background:linear-gradient(90deg,transparent 0%,var(--blue-glow) 30%,var(--blue-accent) 50%,var(--blue-glow) 70%,transparent 100%);position:relative;z-index:10;box-shadow:0 0 8px var(--blue-glow);}
+
+    @media(max-width:576px){
+      .msg-block{padding:1.4rem 1.4rem;}
+      .final-card{padding:2rem 1.4rem;}
+      #sprite-img{height:120px;}
+      #sprite-stage{height:150px;}
+    }
+  </style>
+</head>
+<body>
+
+<!-- CORNER HUD -->
+<div class="corner-decor tl"></div>
+<div class="corner-decor tr"></div>
+<div class="corner-decor bl"></div>
+<div class="corner-decor br"></div>
+
+<div id="starfield"></div>
+<div id="particles"></div>
+
+<div class="hud-bar flicker">
+  // SYS: ACTIVE &nbsp;|&nbsp; COORDS: <span id="hud-coords">—</span> &nbsp;|&nbsp; ❤️ SIGNAL: STRONG
+</div>
+
+<!-- BGM -->
+<audio id="bgm" loop preload="auto">
+  <source src="bgm.wav" type="audio/wav"/>
+  <source src="bgm.mp3" type="audio/mpeg"/>
+</audio>
+
+<!-- KONAMI (L4D) -->
+<div id="konami-popup">
+  <div class="konami-box">
+    <h2>⚠️ INFECTED DETECTED</h2>
+    <p style="font-family:'Share Tech Mono',monospace;font-size:.85rem;color:var(--text-main);line-height:1.7;">
+      Left 4 Dead Easter Egg unlocked.<br/>
+      <span style="color:var(--pink-heart);">Scha is your safe room. Always. 🧡</span><br/>
+      <span style="color:var(--text-dim);font-size:.75rem;">[ press ↑↑↓↓←→←→BA to re-trigger ]</span>
+    </p>
+    <button class="konami-close" onclick="document.getElementById('konami-popup').classList.remove('show')">[ DISMISS ]</button>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════ -->
+<!-- HERO -->
+<!-- ═══════════════════════════════════════════════════════ -->
+<section id="hero">
+  <div class="pixel-grid-bg">
+    <svg xmlns="http://www.w3.org/2000/svg"><defs><pattern id="g0" width="30" height="30" patternUnits="userSpaceOnUse"><path d="M30 0L0 0 0 30" fill="none" stroke="#4488ff" stroke-width=".5"/></pattern></defs><rect width="100%" height="100%" fill="url(#g0)"/></svg>
+  </div>
+  <div class="hero-inner text-center px-3">
+    <p style="font-family:'Share Tech Mono',monospace;font-size:.68rem;letter-spacing:.3em;color:var(--text-dim);margin-bottom:1rem;">
+      // INCOMING TRANSMISSION &nbsp;·&nbsp; RECIPIENT: SCHA
+    </p>
+    <h1 class="glitch-title" data-text="SCROLL DOWN">SCROLL DOWN</h1>
+    <p style="font-family:'Share Tech Mono',monospace;font-size:.72rem;letter-spacing:.2em;color:var(--text-dim);margin-top:1rem;" class="flicker">
+      [ SIGNAL LOCKED — AWAITING USER INPUT ]
+    </p>
+    <div class="scroll-arrows">
+      <span></span><span></span><span></span>
+    </div>
+    <!-- tiny hidden Roblox egg -->
+    <p style="position:absolute;bottom:20px;right:20px;font-size:.55rem;color:var(--text-dim);letter-spacing:.1em;opacity:.3;" title="🎮 oof.">// ROBLOX_REF: OOF_LOADED &nbsp;·&nbsp; double-click anywhere</p>
+  </div>
+</section>
+
+<div class="section-divider"></div>
+
+<!-- ═══════════════════════════════════════════════════════ -->
+<!-- MESSAGES -->
+<!-- ═══════════════════════════════════════════════════════ -->
+<section id="messages">
+  <div class="pixel-grid-bg">
+    <svg xmlns="http://www.w3.org/2000/svg"><defs><pattern id="g1" width="30" height="30" patternUnits="userSpaceOnUse"><path d="M30 0L0 0 0 30" fill="none" stroke="#4488ff" stroke-width=".5"/></pattern></defs><rect width="100%" height="100%" fill="url(#g1)"/></svg>
+  </div>
+  <div class="container py-5" style="position:relative;z-index:10;">
+
+    <div class="msg-block reveal" data-tag="// NODE_001 — INCOMING">
+      <p class="big-text typewriter">Hello, Scha.</p>
+      <p class="sub-text">Transmission received. You made it here. Of course you did. 🌻</p>
+    </div>
+
+    <div class="msg-block reveal reveal-delay-1" data-tag="// NODE_002 — TIMESTAMP" data-egg="🧋 Brown sugar milk tea order: saved">
+      <p class="big-text"><span class="hl">370 days.</span></p>
+      <p class="sub-text">That's how long you've been in this universe — mine. &nbsp;52 weeks and 6 days. Every single one counted.</p>
+    </div>
+
+    <div class="msg-block reveal reveal-delay-2" data-tag="// NODE_003 — ANALYSIS" data-egg="🍜 Sinigang buff: +100 warmth">
+      <p class="big-text">You make me want to <span class="hl">wake up.</span></p>
+      <p class="sub-text">Genuinely. Every single day since you happened — I've been more alive.</p>
+    </div>
+
+    <div class="msg-block reveal reveal-delay-3" data-tag="// NODE_004 — PROBABILITY">
+      <p class="big-text">Out of every <span class="hl-pink">infinite branch</span></p>
+      <p class="sub-text">…every alternate timeline, every simulation that could exist — you're still the variable the algorithm returns.</p>
+    </div>
+
+    <div class="msg-block reveal reveal-delay-4" data-tag="// NODE_005 — VERDICT" data-egg="🌻 She's literally a sunflower">
+      <p class="big-text">Conclusion: <span class="hl">Not a coincidence.</span></p>
+      <p class="sub-text">Keep scrolling. The data gets better. 💙</p>
+    </div>
+
+  </div>
+</section>
+
+<div class="section-divider"></div>
+
+<!-- ═══════════════════════════════════════════════════════ -->
+<!-- PHOTOS -->
+<!-- ═══════════════════════════════════════════════════════ -->
+<section id="photos">
+  <div class="container py-5">
+    <h2 class="section-header reveal">// MEMORY_ARCHIVE</h2>
+    <p class="text-center reveal reveal-delay-1" style="font-family:'Share Tech Mono',monospace;font-size:.76rem;color:var(--text-dim);letter-spacing:.15em;margin-bottom:2.5rem;">
+      [ RECOVERED FILES — <span style="color:var(--pink-heart);">370 DAYS OF DATA ♥</span> ]
+    </p>
+
+    <div class="row g-3 g-md-4 justify-content-center mb-4">
+      <div class="col-6 col-md-4 reveal reveal-delay-1">
+        <div class="photo-frame" data-egg="🌻 MEM-001">
+          <div class="scan-overlay"></div>
+          <div class="corner tl"></div><div class="corner tr"></div><div class="corner bl"></div><div class="corner br"></div>
+          <img src="photo1.jpg" alt="Memory 1" onload="this.classList.add('loaded')"/>
+          <div class="photo-placeholder"><div class="ico">📸</div><div>[ photo1.jpg ]<br/>add your photo here</div></div>
+        </div>
+        <p class="photo-caption">// MEM-001 &nbsp;♥</p>
+      </div>
+      <div class="col-6 col-md-4 reveal reveal-delay-2">
+        <div class="photo-frame" data-egg="🧋 Milk tea moment">
+          <div class="scan-overlay"></div>
+          <div class="corner tl"></div><div class="corner tr"></div><div class="corner bl"></div><div class="corner br"></div>
+          <img src="photo2.jpg" alt="Memory 2" onload="this.classList.add('loaded')"/>
+          <div class="photo-placeholder"><div class="ico">📸</div><div>[ photo2.jpg ]<br/>add your photo here</div></div>
+        </div>
+        <p class="photo-caption">// MEM-002 &nbsp;♥</p>
+      </div>
+      <div class="col-6 col-md-4 reveal reveal-delay-3">
+        <div class="photo-frame" data-egg="🍜 Sinigang energy">
+          <div class="scan-overlay"></div>
+          <div class="corner tl"></div><div class="corner tr"></div><div class="corner bl"></div><div class="corner br"></div>
+          <img src="photo3.jpg" alt="Memory 3" onload="this.classList.add('loaded')"/>
+          <div class="photo-placeholder"><div class="ico">📸</div><div>[ photo3.jpg ]<br/>add your photo here</div></div>
+        </div>
+        <p class="photo-caption">// MEM-003 &nbsp;♥</p>
+      </div>
+    </div>
+
+    <div class="row g-3 g-md-4 justify-content-center">
+      <div class="col-6 col-md-3 reveal reveal-delay-1">
+        <div class="photo-frame" data-egg="🎮 Roblox: oof moment">
+          <div class="scan-overlay"></div>
+          <div class="corner tl"></div><div class="corner tr"></div><div class="corner bl"></div><div class="corner br"></div>
+          <img src="photo4.jpg" alt="Memory 4" onload="this.classList.add('loaded')"/>
+          <div class="photo-placeholder"><div class="ico">📸</div><div>[ photo4.jpg ]<br/>add your photo here</div></div>
+        </div>
+        <p class="photo-caption">// MEM-004 &nbsp;♥</p>
+      </div>
+      <div class="col-6 col-md-3 reveal reveal-delay-2">
+        <div class="photo-frame">
+          <div class="scan-overlay"></div>
+          <div class="corner tl"></div><div class="corner tr"></div><div class="corner bl"></div><div class="corner br"></div>
+          <img src="photo5.jpg" alt="Memory 5" onload="this.classList.add('loaded')"/>
+          <div class="photo-placeholder"><div class="ico">📸</div><div>[ photo5.jpg ]<br/>add your photo here</div></div>
+        </div>
+        <p class="photo-caption">// MEM-005 &nbsp;♥</p>
+      </div>
+      <div class="col-6 col-md-3 reveal reveal-delay-3">
+        <div class="photo-frame" data-egg="🌻 Sunflower, obviously">
+          <div class="scan-overlay"></div>
+          <div class="corner tl"></div><div class="corner tr"></div><div class="corner bl"></div><div class="corner br"></div>
+          <img src="photo6.jpg" alt="Memory 6" onload="this.classList.add('loaded')"/>
+          <div class="photo-placeholder"><div class="ico">📸</div><div>[ photo6.jpg ]<br/>add your photo here</div></div>
+        </div>
+        <p class="photo-caption">// MEM-006 &nbsp;♥</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="section-divider"></div>
+
+<!-- ═══════════════════════════════════════════════════════ -->
+<!-- SPRITE LOADER -->
+<!-- ═══════════════════════════════════════════════════════ -->
+<section id="sprite-section">
+  <div class="container py-5 text-center">
+    <h2 class="section-header reveal">// LOADING_SCHA.EXE</h2>
+    <p class="reveal reveal-delay-1" style="font-family:'Share Tech Mono',monospace;font-size:.8rem;color:var(--text-dim);letter-spacing:.14em;">
+      Initializing best girl<span class="flicker">…</span>
+    </p>
+
+    <!-- sprite stage -->
+    <div id="sprite-stage" class="reveal reveal-delay-2">
+      <div id="sprite-shadow"></div>
+      <img id="sprite-img" src="sprite.png" alt="Scha sprite"/>
+    </div>
+
+    <!-- loader bar -->
+    <div class="loader-bar-wrap reveal reveal-delay-3">
+      <div class="loader-label">
+        <span>LOADING SCHARIZZE ANN BARQUEROS</span>
+        <span id="loader-pct">0%</span>
+      </div>
+      <div class="loader-bar-bg">
+        <div class="loader-bar-fill" id="loader-fill"></div>
+      </div>
+    </div>
+    <p class="loading-status" id="loading-status">[ STANDBY ]</p>
+    <div id="boot-log"></div>
+  </div>
+</section>
+
+<div class="section-divider"></div>
+
+<!-- ═══════════════════════════════════════════════════════ -->
+<!-- FINAL MESSAGE -->
+<!-- ═══════════════════════════════════════════════════════ -->
+<section id="final">
+  <div class="pixel-grid-bg">
+    <svg xmlns="http://www.w3.org/2000/svg"><defs><pattern id="g3" width="30" height="30" patternUnits="userSpaceOnUse"><path d="M30 0L0 0 0 30" fill="none" stroke="#4488ff" stroke-width=".5"/></pattern></defs><rect width="100%" height="100%" fill="url(#g3)"/></svg>
+  </div>
+  <div class="container" style="position:relative;z-index:10;">
+    <div class="final-card reveal">
+
+      <span class="final-name">HI SCHA ♥</span>
+
+      <div class="final-message">
+        <p>
+          We've been together for <span class="hl">1 year and 5 days</span> — or exactly
+          <span class="hl">370 days</span> / <span class="hl">52 weeks and 6 days</span> — as of making this message.
+        </p>
+        <p>
+          We've only been officially in a relationship for <span class="hl">6 months and 9 days</span>,
+          but I can genuinely say I've been so much <span class="hl-pink">happier</span> and more
+          <span class="hl-pink">motivated to wake up every single day</span> since then.
+        </p>
+        <p>
+          I know this is a bit late, but this is meant to be my gift for our
+          <span class="hl">1-year anniversary</span> of meeting each other...
+        </p>
+        <p class="tagalog">
+          pero yeahhh, dahil sa laptop, nadelay HAHA.
+        </p>
+        <p>
+          Anyways, I hope you like this mini-project I made for you. 💙
+        </p>
+        <p style="margin-top:1.5rem;font-size:1.05em;">
+          <span class="hl" style="font-family:'Orbitron',sans-serif;font-size:1.1em;">MAHAL NA MAHAL KITA!</span>
+        </p>
+        <p class="tagalog" style="font-size:.85rem;color:var(--text-dim);">
+          (Yes, alam kong mahal mo rin sarili mo 🙄❤️)
+        </p>
+      </div>
+
+      <div class="heart-row">💙💙💙</div>
+
+      <p class="signature">
+        — ANG FEMBOY NG BUHAY MO &nbsp;//&nbsp; STATUS: HOPELESSLY IN LOVE &nbsp;//&nbsp; ALWAYS
+      </p>
+    </div>
+
+    <!-- footer easter eggs -->
+    <p class="text-center mt-4 reveal reveal-delay-2" style="font-family:'Share Tech Mono',monospace;font-size:.62rem;color:var(--text-dim);letter-spacing:.1em;line-height:2.2;">
+      <span data-egg="🎮 oof. — ROBLOX_EGG_FOUND">// roblox_ref: oof.mp3 loaded</span> &nbsp;|&nbsp;
+      <span data-egg="🍜 warm like sinigang 🍜">// sinigang_status: always_warm</span> &nbsp;|&nbsp;
+      <span data-egg="🌻 growing toward you">// sunflower_mode: ON</span><br/>
+      <span data-egg="🧋 brown sugar milk tea 🧋">// milk_tea_order: saved</span> &nbsp;|&nbsp;
+      <span data-egg="🔫 all 4 survivors: safe ✅">// l4d_status: safe_room_reached</span> &nbsp;|&nbsp;
+      <span style="color:var(--pink-heart);">// scha_status: 💙</span>
+    </p>
+  </div>
+</section>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.2/js/bootstrap.bundle.min.js"></script>
+<script>
+// ─── STARS ───
+(function(){
+  const sf=document.getElementById('starfield');
+  for(let i=0;i<180;i++){
+    const s=document.createElement('div');s.className='star';
+    const sz=Math.random()*2.5+.4;
+    s.style.cssText=`left:${Math.random()*100}vw;top:${Math.random()*100}vh;width:${sz}px;height:${sz}px;--dur:${(Math.random()*4+2).toFixed(1)}s;--mo:${(Math.random()*.25+.04).toFixed(2)};`;
+    sf.appendChild(s);
+  }
+})();
+
+// ─── PARTICLES ───
+(function(){
+  const wrap=document.getElementById('particles');
+  const syms=['01','10','//','<>','{}','[]','++','❤','◈','◇','★','∞','~','>>'];
+  for(let i=0;i<28;i++){
+    const p=document.createElement('div');p.className='particle';
+    p.textContent=syms[Math.floor(Math.random()*syms.length)];
+    p.style.cssText=`left:${Math.random()*100}vw;--d:${(Math.random()*12+8).toFixed(1)}s;--del:${(Math.random()*12).toFixed(1)}s;`;
+    wrap.appendChild(p);
+  }
+})();
+
+// ─── HUD COORDS ───
+document.addEventListener('mousemove',e=>{
+  document.getElementById('hud-coords').textContent=
+    `${(e.clientX/innerWidth*100).toFixed(2)}, ${(e.clientY/innerHeight*100).toFixed(2)}`;
+});
+
+// ─── REVEAL ───
+const ro=new IntersectionObserver(entries=>entries.forEach(e=>{
+  if(e.isIntersecting)e.target.classList.add('visible');
+}),{threshold:.12});
+document.querySelectorAll('.reveal').forEach(el=>ro.observe(el));
+
+// ─── AUDIO on first scroll ───
+let audioGo=false;
+window.addEventListener('scroll',()=>{
+  if(!audioGo&&scrollY>60){
+    audioGo=true;
+    const a=document.getElementById('bgm');
+    a.volume=.2;a.play().catch(()=>{});
+  }
+},{passive:true});
+
+// ─── SPRITE RUNNING ───
+(function(){
+  const stage=document.getElementById('sprite-stage');
+  const img=document.getElementById('sprite-img');
+  const shadow=document.getElementById('sprite-shadow');
+  const stageW=()=>stage.offsetWidth;
+
+  let x=-100;
+  let running=false;
+  let raf;
+  const SPEED=1.6;
+  let lastBob=0;
+
+  function step(ts){
+    raf=requestAnimationFrame(step);
+    x+=SPEED;
+    if(x>stageW()+20) x=-80;
+
+    // bob
+    const bob=Math.sin(ts/180)*3;
+    img.style.left=x+'px';
+    img.style.bottom=(8+bob)+'px';
+    shadow.style.left=(x+30)+'px';
+    shadow.style.opacity=.5+bob*.05;
+  }
+
+  // start when section visible
+  const obs=new IntersectionObserver(entries=>{
+    if(entries[0].isIntersecting&&!running){
+      running=true;
+      requestAnimationFrame(step);
+      startLoader();
+    }
+  },{threshold:.3});
+  obs.observe(stage.parentElement.parentElement);
+
+  // init position off-screen
+  img.style.left='-100px';
+})();
+
+// ─── LOADER ───
+function startLoader(){
+  const fill=document.getElementById('loader-fill');
+  const pct=document.getElementById('loader-pct');
+  const status=document.getElementById('loading-status');
+  const log=document.getElementById('boot-log');
+
+  const msgs=[
+    '> Booting scharizze_ann.exe…',
+    '> Loading sunflower_field.dat… ✓',
+    '> Importing milk_tea_order.json… ✓',
+    '> Mounting sinigang_recipes.db… ✓',
+    '> Verifying roblox_oof_library… oof ✓',
+    '> Patching left4dead_safe_room.pak… ✓',
+    '> Calibrating smile_brightness.cfg… ✓',
+    '> Loading 370_days_of_memories.dat… ✓',
+    '> Compiling mahal_na_mahal_kita_v∞… ✓',
+    '> All systems nominal. <span style="color:var(--pink-heart)">SHE IS HERE. ♥</span>',
+  ];
+
+  let p=0,msgIdx=0;
+  const iv=setInterval(()=>{
+    p+=Math.random()*2.2+.4;
+    if(p>=100)p=100;
+    fill.style.width=p+'%';
+    pct.textContent=Math.floor(p)+'%';
+
+    const thresh=msgIdx*10;
+    if(p>=thresh&&msgIdx<msgs.length){
+      status.innerHTML=msgs[msgIdx];
+      const line=document.createElement('div');
+      line.innerHTML=msgs[msgIdx];
+      line.style.opacity='0';
+      log.appendChild(line);
+      setTimeout(()=>{line.style.transition='opacity .4s';line.style.opacity='1';},60);
+      msgIdx++;
+    }
+    if(p>=100){
+      clearInterval(iv);
+      status.innerHTML='[ <span style="color:var(--pink-heart)">COMPLETE — SCHARIZZE FULLY LOADED ♥</span> ]';
+    }
+  },110);
+}
+
+// ─── KONAMI (L4D) ───
+const KK=[38,38,40,40,37,39,37,39,66,65];let ki=0;
+document.addEventListener('keydown',e=>{
+  ki=e.keyCode===KK[ki]?ki+1:0;
+  if(ki===KK.length){ki=0;document.getElementById('konami-popup').classList.add('show');}
+});
+
+// ─── CLICK SPARKLE ───
+document.addEventListener('click',e=>{
+  if(e.target.closest('#konami-popup'))return;
+  for(let i=0;i<8;i++){
+    const sp=document.createElement('div');
+    sp.style.cssText=`position:fixed;left:${e.clientX}px;top:${e.clientY}px;width:4px;height:4px;border-radius:50%;background:var(--blue-accent);pointer-events:none;z-index:9997;transform:translate(-50%,-50%);`;
+    document.body.appendChild(sp);
+    const a=Math.random()*Math.PI*2,d=30+Math.random()*35;
+    sp.animate([
+      {transform:'translate(-50%,-50%) scale(1)',opacity:1},
+      {transform:`translate(calc(-50% + ${Math.cos(a)*d}px),calc(-50% + ${Math.sin(a)*d}px)) scale(0)`,opacity:0}
+    ],{duration:500+Math.random()*300,easing:'ease-out'}).onfinish=()=>sp.remove();
+  }
+});
+
+// ─── DOUBLE-CLICK ROBLOX OOF ───
+if(!document.getElementById('oof-style')){
+  const s=document.createElement('style');s.id='oof-style';
+  s.textContent='@keyframes oofPop{0%{opacity:0;transform:translate(-50%,-50%) scale(.2);}20%{opacity:1;transform:translate(-50%,-50%) scale(1.3);}60%{opacity:1;transform:translate(-50%,-65%) scale(1);}100%{opacity:0;transform:translate(-50%,-90%) scale(.7);}}';
+  document.head.appendChild(s);
+}
+document.addEventListener('dblclick',()=>{
+  const o=document.createElement('div');
+  o.textContent='oof';
+  o.style.cssText='position:fixed;top:45%;left:50%;font-family:Orbitron,sans-serif;font-size:5rem;font-weight:900;color:var(--blue-accent);z-index:9997;pointer-events:none;text-shadow:0 0 40px var(--blue-glow);animation:oofPop 1.3s ease-out forwards;';
+  document.body.appendChild(o);
+  setTimeout(()=>o.remove(),1350);
+});
+</script>
+</body>
+</html>
